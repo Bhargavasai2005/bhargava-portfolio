@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#0f172a"/>
+  <defs>
+    <linearGradient id="g2" x1="0" y1="0" x2="800" y2="450">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.2"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#g2)"/>
+  <rect x="80" y="100" width="280" height="180" rx="12" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+  <text x="100" y="140" fill="#94a3b8" font-family="monospace" font-size="13">SELECT * FROM users</text>
+  <text x="100" y="165" fill="#94a3b8" font-family="monospace" font-size="13">WHERE age &gt; 25;</text>
+  <path d="M380 190 L480 190" stroke="#06b6d4" stroke-width="2" marker-end="url(#arrow)"/>
+  <rect x="500" y="120" width="220" height="140" rx="12" fill="#1e293b" stroke="#06b6d4" stroke-width="2"/>
+  <text x="520" y="160" fill="#22d3ee" font-family="system-ui,sans-serif" font-size="14">NLP Engine</text>
+  <text x="520" y="190" fill="#64748b" font-family="system-ui,sans-serif" font-size="12">Natural language</text>
+  <text x="520" y="210" fill="#64748b" font-family="system-ui,sans-serif" font-size="12">� SQL query</text>
+  <text x="400" y="400" fill="#64748b" font-family="system-ui,sans-serif" font-size="18" font-weight="600">NLP Query Engine</text>
+</svg>
