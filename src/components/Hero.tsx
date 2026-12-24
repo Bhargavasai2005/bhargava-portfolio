@@ -1,15 +1,14 @@
-import { ArrowDownRight, ArrowUpRight, Command, Download, Mail, MapPin } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Download, Mail, MapPin } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { PROFILE, ROLES } from '../data/portfolio';
 import UniqueBackground from './UniqueBackground';
 
 interface HeroProps {
-  onOpenPalette: () => void;
   onCopyEmail: () => void;
 }
 
-export default function Hero({ onOpenPalette, onCopyEmail }: HeroProps) {
+export default function Hero({ onCopyEmail }: HeroProps) {
   const [roleIdx, setRoleIdx] = useState(0);
   const [istTime, setIstTime] = useState('');
   const heroRef = useRef<HTMLElement>(null);
@@ -154,17 +153,6 @@ export default function Hero({ onOpenPalette, onCopyEmail }: HeroProps) {
             >
               <Mail className="h-4 w-4" aria-hidden="true" />
               Copy Email
-            </button>
-          </div>
-
-          <div className="hero-reveal mt-7 flex items-center justify-center">
-            <button
-              type="button"
-              onClick={onOpenPalette}
-              className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono-tech text-[11px] text-muted transition hover:border-white/25 hover:text-white"
-            >
-              <Command className="h-3 w-3" aria-hidden="true" />
-              <span>Press Ctrl/Cmd + K for quick navigation</span>
             </button>
           </div>
         </div>

@@ -112,10 +112,7 @@ export default function App() {
       />
 
       <main>
-        <Hero
-          onOpenPalette={() => setPaletteOpen(true)}
-          onCopyEmail={handleCopyEmail}
-        />
+        <Hero onCopyEmail={handleCopyEmail} />
         <Experience />
         <SelectedWorks onSelect={setActiveProject} />
         <PipelineSimulator />
