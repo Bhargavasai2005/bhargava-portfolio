@@ -1,0 +1,306 @@
+@import "tailwindcss";
+
+:root {
+  --bg: 240 12% 3%;
+  --surface: 240 8% 7%;
+  --surface-elevated: 240 8% 10%;
+  --text: 0 0% 96%;
+  --muted: 240 5% 60%;
+  --stroke: 240 6% 14%;
+  --stroke-strong: 240 6% 24%;
+
+  /* Default Accent: Obsidian Cyan */
+  --accent-1: #7dd3fc;
+  --accent-2: #38bdf8;
+  --accent-3: #2563eb;
+  --accent-rgb: 56, 189, 248;
+}
+
+:root[data-accent="emerald"] {
+  --accent-1: #6ee7b7;
+  --accent-2: #34d399;
+  --accent-3: #059669;
+  --accent-rgb: 52, 211, 153;
+}
+
+:root[data-accent="amber"] {
+  --accent-1: #fde68a;
+  --accent-2: #f59e0b;
+  --accent-3: #ea580c;
+  --accent-rgb: 245, 158, 11;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: hsl(var(--bg));
+  color: hsl(var(--text));
+  color-scheme: dark;
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: hsl(var(--bg));
+  color: hsl(var(--text));
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+::selection {
+  background: rgba(var(--accent-rgb), 0.28);
+  color: #fff;
+}
+
+/* Typography helpers */
+.font-display {
+  font-family: "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+/* Semantic utilities */
+.bg-bg {
+  background-color: hsl(var(--bg));
+}
+.bg-surface {
+  background-color: hsl(var(--surface));
+}
+.bg-surface-elevated {
+  background-color: hsl(var(--surface-elevated));
+}
+.text-muted {
+  color: hsl(var(--muted));
+}
+.border-stroke {
+  border-color: hsl(var(--stroke));
+}
+.border-stroke-strong {
+  border-color: hsl(var(--stroke-strong));
+}
+
+.accent-gradient {
+  background: linear-gradient(110deg, var(--accent-1) 0%, var(--accent-2) 48%, var(--accent-3) 100%);
+}
+.accent-text {
+  background: linear-gradient(110deg, var(--accent-1) 0%, var(--accent-2) 55%, var(--accent-3) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.accent-ring {
+  border-color: rgba(var(--accent-rgb), 0.45);
+}
+.accent-glow {
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb), 0.25), 0 18px 50px -18px rgba(var(--accent-rgb), 0.35);
+}
+
+/* Subtle architectural grid background */
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 999;
+  padding: 0.65rem 1rem;
+  border-radius: 9999px;
+  background: #fff;
+  color: #070709;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: top 0.15s ease;
+}
+.skip-link:focus-visible {
+  top: 1rem;
+  outline: 3px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+/* Accessible focus rings */
+:where(a, button, input, textarea, select, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 3px;
+}
+
+/* Native Scroll Progress Bar (Modern Web Guidance) */
+.scroll-progress {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 2px;
+  z-index: 120;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--accent-1), var(--accent-2), var(--accent-3));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    @keyframes grow-progress {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+    .scroll-progress {
+      animation: grow-progress auto linear;
+      animation-timeline: scroll(root block);
+    }
+  }
+}
+
+/* Native Dialog styling & scroll containment (Modern Web Guidance) */
+dialog:not([open]) {
+  display: none !important;
+}
+
+dialog:modal {
+  overscroll-behavior: contain;
+  color: hsl(var(--text));
+  background: transparent;
+  border: none;
+  padding: 0;
+  max-width: min(100vw, 100%);
+  max-height: min(100dvh, 100%);
+}
+
+dialog::backdrop {
+  background: rgba(3, 3, 6, 0.78);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    animation: dialog-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  dialog[open]::backdrop {
+    animation: backdrop-in 0.24s ease-out forwards;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Keyframes */
+@keyframes scroll-down {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(220%);
+  }
+}
+
+@keyframes role-fade-in {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-role-fade-in {
+  animation: role-fade-in 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-scroll-down {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: scroll-down 1.6s ease-in-out infinite;
+  }
+}
+
+.marquee-track {
+  width: max-content;
+  display: flex;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: marquee 38s linear infinite;
+  }
+}
+
+.marquee-track.is-paused {
+  animation-play-state: paused;
+}
+
+/* Subtle spotlight border card helper */
+.spotlight-card {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.008));
+}
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-rgb), 0.14),
+    transparent 60%
+  );
+}
+.spotlight-card:hover::before {
+  opacity: 1;
+}
