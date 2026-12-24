@@ -1,6 +1,8 @@
-import { CheckCircle2, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, Mail, MapPin, Phone, RotateCcw, Send } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { PROFILE } from '../data/portfolio';
+
+const WEB3FORMS_ACCESS_KEY = '5b3f4498-53ba-44a3-b033-e191015f8e42';
 
 const INQUIRY_TYPES = [
   'Full-Time AI/ML Role',
@@ -20,17 +22,18 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
   const [company, setCompany] = useState('');
   const [topic, setTopic] = useState<string>(INQUIRY_TYPES[0]);
   const [message, setMessage] = useState('');
-  const [honey, setHoney] = useState(''); // anti-spam honeypot
+  const [botcheck, setBotcheck] = useState(false); // Web3Forms anti-spam honeypot
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [feedback, setFeedback] = useState('');
+  const [lastSent, setLastSent] = useState<{ name: string; topic: string } | null>(null);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    // Silently ignore bots that fill hidden honeypot field
-    if (honey.trim() !== '') {
+    // Silently ignore bots that check the hidden honeypot
+    if (botcheck) {
       setStatus('success');
-      setFeedback('Thanks for reaching out!');
+      setLastSent({ name: name.trim() || 'Guest', topic });
       return;
     }
 
@@ -49,50 +52,58 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
     setFeedback('');
 
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 12000);
 
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
+      const formData = new FormData();
+      formData.append('access_key', WEB3FORMS_ACCESS_KEY);
+      formData.append('subject', `Portfolio Inquiry [${topic}] from ${cleanName}`);
+      formData.append('from_name', `${cleanName} (Portfolio)`);
+      formData.append('name', cleanName);
+      formData.append('email', cleanEmail);
+      formData.append('company', cleanCompany || 'Not specified');
+      formData.append('inquiry_type', topic);
+      formData.append('message', cleanMessage);
+
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         signal: controller.signal,
-        body: JSON.stringify({
-          name: cleanName,
-          email: cleanEmail,
-          company: cleanCompany || 'Not specified',
-          topic,
-          message: cleanMessage,
-          _subject: `Portfolio Inquiry [${topic}] from ${cleanName}`,
-          _template: 'table',
-          _captcha: 'false',
-        }),
+        body: formData,
       });
 
       const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === 'false' || data.success === false) {
+      if (!res.ok || !data.success) {
         throw new Error(data.message || 'Could not send message right now.');
       }
 
+      setLastSent({ name: cleanName, topic });
       setStatus('success');
-      setFeedback(
-        `Your message has been sent directly to ${PROFILE.email}. I’ll reply as soon as possible.`
-      );
+      setFeedback('');
       setName('');
       setEmail('');
       setCompany('');
       setMessage('');
-      onNotify('Inquiry sent to Bhargava!');
-    } catch {
+      onNotify('Message sent to Bhargava!');
+    } catch (err) {
+      const isTimeout = err instanceof DOMException && err.name === 'AbortError';
       setStatus('error');
       setFeedback(
-        `The email relay timed out. Click "Open in Email App" below to send your pre-filled note directly to ${PROFILE.email}.`
+        isTimeout
+          ? `The request timed out. Please try again or click "Or open in email app" below to reach ${PROFILE.email}.`
+          : `Could not send right now. Please try again or click "Or open in email app" below to reach ${PROFILE.email}.`
       );
     } finally {
       window.clearTimeout(timeoutId);
     }
+  };
+
+  const resetForm = () => {
+    setStatus('idle');
+    setFeedback('');
+    setLastSent(null);
   };
 
   const mailtoFallback = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
@@ -147,170 +158,192 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
             </div>
           </div>
 
-          {/* Right column: form card */}
+          {/* Right column: form card OR confirmation card */}
           <div className="lg:col-span-7">
-            <form
-              onSubmit={handleSubmit}
-              className="rounded-3xl border border-white/12 bg-surface/75 p-6 shadow-2xl shadow-black/40 backdrop-blur-md md:p-8"
-              noValidate
-            >
-              {/* Hidden anti-spam honeypot */}
-              <div className="hidden" aria-hidden="true">
-                <label htmlFor="contact-website">Leave blank</label>
+            {status === 'success' ? (
+              <div
+                role="status"
+                aria-live="polite"
+                className="flex min-h-[380px] flex-col items-center justify-center rounded-3xl border border-emerald-400/25 bg-surface/80 p-8 text-center shadow-2xl shadow-black/40 backdrop-blur-md md:p-12"
+              >
+                <span className="grid h-14 w-14 place-items-center rounded-full border border-emerald-400/35 bg-emerald-400/12">
+                  <CheckCircle2 className="h-7 w-7 text-emerald-400" aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 font-display text-4xl italic text-white">
+                  Email sent successfully!
+                </h3>
+                <p className="mt-3 max-w-md text-sm leading-7 text-muted">
+                  Thanks{lastSent?.name ? `, ${lastSent.name}` : ''}! Your{' '}
+                  <strong className="font-medium text-white">
+                    {lastSent?.topic ?? 'inquiry'}
+                  </strong>{' '}
+                  note has been delivered straight to{' '}
+                  <span className="text-white">{PROFILE.email}</span>. I&apos;ll get back to you
+                  shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/22 bg-surface-elevated px-6 py-2.5 text-sm font-medium text-white transition hover:border-white/40 hover:bg-white/10"
+                >
+                  <RotateCcw className="h-4 w-4 accent-icon" aria-hidden="true" />
+                  Send another message
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-3xl border border-white/12 bg-surface/75 p-6 shadow-2xl shadow-black/40 backdrop-blur-md md:p-8"
+                noValidate
+              >
+                {/* Hidden anti-spam honeypot */}
                 <input
-                  id="contact-website"
-                  name="_honey"
-                  type="text"
+                  type="checkbox"
+                  name="botcheck"
+                  className="hidden"
                   tabIndex={-1}
                   autoComplete="off"
-                  value={honey}
-                  onChange={(e) => setHoney(e.target.value)}
+                  checked={botcheck}
+                  onChange={(e) => setBotcheck(e.target.checked)}
                 />
-              </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                    >
+                      Your Name *
+                    </label>
+                    <input
+                      id="contact-name"
+                      name="name"
+                      type="text"
+                      required
+                      maxLength={100}
+                      autoComplete="name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Recruiter or hiring manager"
+                      className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                    >
+                      Work Email *
+                    </label>
+                    <input
+                      id="contact-email"
+                      name="email"
+                      type="email"
+                      required
+                      maxLength={120}
+                      autoComplete="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="contact-company"
+                      className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                    >
+                      Company / Role
+                    </label>
+                    <input
+                      id="contact-company"
+                      name="company"
+                      type="text"
+                      maxLength={120}
+                      autoComplete="organization"
+                      value={company}
+                      onChange={(e) => setCompany(e.target.value)}
+                      placeholder="Company name & role title"
+                      className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contact-topic"
+                      className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                    >
+                      Inquiry Type
+                    </label>
+                    <select
+                      id="contact-topic"
+                      name="topic"
+                      value={topic}
+                      onChange={(e) => setTopic(e.target.value)}
+                      className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white focus:border-white/35 focus:outline-none"
+                    >
+                      {INQUIRY_TYPES.map((item) => (
+                        <option key={item} value={item} className="bg-surface text-white">
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="mt-4">
                   <label
-                    htmlFor="contact-name"
+                    htmlFor="contact-message"
                     className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
                   >
-                    Your Name *
+                    Message *
                   </label>
-                  <input
-                    id="contact-name"
-                    name="name"
-                    type="text"
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={4}
                     required
-                    maxLength={100}
-                    autoComplete="name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Recruiter or hiring manager"
-                    className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
+                    maxLength={1500}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Share role details, team focus, or a good time to connect..."
+                    className="w-full resize-y rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm leading-6 text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
                   />
                 </div>
 
-                <div>
-                  <label
-                    htmlFor="contact-email"
-                    className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                {status === 'error' && feedback && (
+                  <div
+                    role="alert"
+                    aria-live="polite"
+                    className="mt-4 rounded-2xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs leading-5 text-amber-200"
                   >
-                    Work Email *
-                  </label>
-                  <input
-                    id="contact-email"
-                    name="email"
-                    type="email"
-                    required
-                    maxLength={120}
-                    autoComplete="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@company.com"
-                    className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
-                  />
-                </div>
-              </div>
+                    {feedback}
+                  </div>
+                )}
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div>
-                  <label
-                    htmlFor="contact-company"
-                    className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="submit"
+                    disabled={status === 'submitting'}
+                    className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-7 py-3 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12 disabled:opacity-60"
                   >
-                    Company / Role
-                  </label>
-                  <input
-                    id="contact-company"
-                    name="company"
-                    type="text"
-                    maxLength={120}
-                    autoComplete="organization"
-                    value={company}
-                    onChange={(e) => setCompany(e.target.value)}
-                    placeholder="Company name & role title"
-                    className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
-                  />
-                </div>
+                    <Send className="h-4 w-4 accent-icon" aria-hidden="true" />
+                    <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
+                  </button>
 
-                <div>
-                  <label
-                    htmlFor="contact-topic"
-                    className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
+                  <a
+                    href={mailtoFallback}
+                    className="text-xs text-muted underline decoration-white/25 underline-offset-4 transition hover:text-white"
                   >
-                    Inquiry Type
-                  </label>
-                  <select
-                    id="contact-topic"
-                    name="topic"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="w-full rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm text-white focus:border-white/35 focus:outline-none"
-                  >
-                    {INQUIRY_TYPES.map((item) => (
-                      <option key={item} value={item} className="bg-surface text-white">
-                        {item}
-                      </option>
-                    ))}
-                  </select>
+                    Or open in email app
+                  </a>
                 </div>
-              </div>
-
-              <div className="mt-4">
-                <label
-                  htmlFor="contact-message"
-                  className="mb-1.5 block font-mono-tech text-[11px] uppercase tracking-wider text-muted"
-                >
-                  Message *
-                </label>
-                <textarea
-                  id="contact-message"
-                  name="message"
-                  rows={4}
-                  required
-                  maxLength={1500}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Share role details, team focus, or a good time to connect..."
-                  className="w-full resize-y rounded-2xl border border-white/12 bg-bg/80 px-4 py-3 text-sm leading-6 text-white placeholder:text-muted/70 focus:border-white/35 focus:outline-none"
-                />
-              </div>
-
-              {feedback && (
-                <div
-                  role="status"
-                  aria-live="polite"
-                  className={`mt-4 flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-xs leading-5 ${
-                    status === 'success'
-                      ? 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'
-                      : 'border-amber-400/30 bg-amber-400/10 text-amber-200'
-                  }`}
-                >
-                  {status === 'success' && (
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" aria-hidden="true" />
-                  )}
-                  <span>{feedback}</span>
-                </div>
-              )}
-
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-                <button
-                  type="submit"
-                  disabled={status === 'submitting'}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-7 py-3 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12 disabled:opacity-60"
-                >
-                  <Send className="h-4 w-4 accent-icon" aria-hidden="true" />
-                  <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
-                </button>
-
-                <a
-                  href={mailtoFallback}
-                  className="text-xs text-muted underline decoration-white/25 underline-offset-4 transition hover:text-white"
-                >
-                  Or open in email app
-                </a>
-              </div>
-            </form>
+              </form>
+            )}
           </div>
         </div>
       </div>
