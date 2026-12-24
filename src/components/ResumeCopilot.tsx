@@ -378,9 +378,9 @@ export default function ResumeCopilot({ open, onClose }: ResumeCopilotProps) {
               <p>{msg.text}</p>
               {msg.source && (
                 <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 font-mono-tech text-[10px]">
-                  <span className="inline-flex items-center gap-1 accent-text">
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    {msg.source}
+                  <span className="inline-flex items-center gap-1">
+                    <Sparkles className="h-3 w-3 accent-icon" aria-hidden="true" />
+                    <span className="accent-text">{msg.source}</span>
                   </span>
                   {typeof msg.confidence === 'number' && (
                     <span className="text-emerald-300 tabular-nums">

@@ -52,7 +52,7 @@ export default function Footer({ onCopyEmail }: { onCopyEmail: () => void }) {
               href={`mailto:${PROFILE.email}`}
               className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-7 py-3.5 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12"
             >
-              <Mail className="h-4 w-4 accent-text" aria-hidden="true" />
+              <Mail className="h-4 w-4 accent-icon" aria-hidden="true" />
               Email me
               <ArrowUpRight className="h-4 w-4 text-white/80" aria-hidden="true" />
             </a>
@@ -62,7 +62,7 @@ export default function Footer({ onCopyEmail }: { onCopyEmail: () => void }) {
               download={PROFILE.resumeFileName}
               className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-white/18 bg-surface/80 px-5 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:border-white/35"
             >
-              <Download className="h-4 w-4 accent-text" aria-hidden="true" />
+              <Download className="h-4 w-4 accent-icon" aria-hidden="true" />
               Download Resume
             </a>
 

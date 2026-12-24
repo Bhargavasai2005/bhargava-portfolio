@@ -103,7 +103,7 @@ export default function CommandPalette({
         group: 'Navigate',
         label: "Ask Bhargava's Resume AI",
         hint: 'Assistant',
-        icon: <Sparkles className="h-4 w-4 accent-text" aria-hidden="true" />,
+        icon: <Sparkles className="h-4 w-4 accent-icon" aria-hidden="true" />,
         run: () => {
           onClose();
           onOpenCopilot();

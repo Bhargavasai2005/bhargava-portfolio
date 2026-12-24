@@ -110,6 +110,9 @@ a {
   background-clip: text;
   color: transparent;
 }
+.accent-icon {
+  color: var(--accent-2);
+}
 .accent-ring {
   border-color: rgba(var(--accent-rgb), 0.45);
 }

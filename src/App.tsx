@@ -134,7 +134,7 @@ export default function App() {
         aria-label="Open Resume AI Assistant"
         className="fixed bottom-5 right-5 z-40 inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/18 bg-surface/90 px-4 py-2.5 text-xs font-medium text-white shadow-2xl shadow-black/60 backdrop-blur-xl transition hover:scale-[1.04] hover:border-white/35 accent-glow"
       >
-        <Sparkles className="h-3.5 w-3.5 accent-text" aria-hidden="true" />
+        <Sparkles className="h-3.5 w-3.5 accent-icon" aria-hidden="true" />
         <span>Ask Resume AI</span>
       </button>
 

@@ -57,9 +57,9 @@ export default function JournalDialog({ entry, onClose }: JournalDialogProps) {
         <article>
           <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-5">
             <div>
-              <div className="mb-2 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.2em] accent-text">
-                <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{entry.topic}</span>
+              <div className="mb-2 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.2em]">
+                <BookOpen className="h-3.5 w-3.5 accent-icon" aria-hidden="true" />
+                <span className="accent-text">{entry.topic}</span>
                 <span className="text-muted">&bull;</span>
                 <span className="text-muted">
                   {entry.time} &middot; {entry.date}

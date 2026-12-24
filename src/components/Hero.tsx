@@ -118,7 +118,7 @@ export default function Hero({ onOpenPalette, onCopyEmail }: HeroProps) {
               className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-6 py-3 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12 active:scale-[0.99]"
             >
               View Experience
-              <ArrowDownRight className="h-4 w-4 accent-text" aria-hidden="true" />
+              <ArrowDownRight className="h-4 w-4 accent-icon" aria-hidden="true" />
             </a>
 
             <a
@@ -126,7 +126,7 @@ export default function Hero({ onOpenPalette, onCopyEmail }: HeroProps) {
               download={PROFILE.resumeFileName}
               className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/16 bg-surface/75 px-5 py-3 text-sm font-medium text-white backdrop-blur-md transition hover:border-white/35 hover:bg-surface-elevated"
             >
-              <Download className="h-4 w-4 accent-text" aria-hidden="true" />
+              <Download className="h-4 w-4 accent-icon" aria-hidden="true" />
               Resume PDF
             </a>
 

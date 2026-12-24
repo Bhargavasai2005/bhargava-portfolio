@@ -78,9 +78,9 @@ export default function Capabilities() {
         {/* Education & Certifications */}
         <div className="mt-16 grid grid-cols-1 gap-5 md:grid-cols-12">
           <div className="rounded-3xl border border-white/10 bg-surface/55 p-6 md:col-span-7 md:p-8">
-            <div className="mb-4 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.22em] accent-text">
-              <GraduationCap className="h-4 w-4" aria-hidden="true" />
-              <span>Education</span>
+            <div className="mb-4 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.22em]">
+              <GraduationCap className="h-4 w-4 accent-icon" aria-hidden="true" />
+              <span className="accent-text">Education</span>
             </div>
             {EDUCATION.map((edu) => (
               <div key={edu.institution}>
@@ -101,9 +101,9 @@ export default function Capabilities() {
           </div>
 
           <div className="rounded-3xl border border-white/10 bg-surface/55 p-6 md:col-span-5 md:p-8">
-            <div className="mb-4 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.22em] accent-text">
-              <Award className="h-4 w-4" aria-hidden="true" />
-              <span>Certifications</span>
+            <div className="mb-4 flex items-center gap-2 font-mono-tech text-[11px] uppercase tracking-[0.22em]">
+              <Award className="h-4 w-4 accent-icon" aria-hidden="true" />
+              <span className="accent-text">Certifications</span>
             </div>
             <ul className="space-y-3">
               {CERTIFICATIONS.map((cert) => (

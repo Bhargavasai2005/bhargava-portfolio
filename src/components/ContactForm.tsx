@@ -48,6 +48,9 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
     setStatus('submitting');
     setFeedback('');
 
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
+
     try {
       const res = await fetch(`https://formsubmit.co/ajax/${PROFILE.email}`, {
         method: 'POST',
@@ -55,6 +58,7 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
+        signal: controller.signal,
         body: JSON.stringify({
           name: cleanName,
           email: cleanEmail,
@@ -84,8 +88,10 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
     } catch {
       setStatus('error');
       setFeedback(
-        `Could not submit right now. Please try emailing ${PROFILE.email} directly using the button below.`
+        `The email relay timed out. Click "Open in Email App" below to send your pre-filled note directly to ${PROFILE.email}.`
       );
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   };
 
@@ -122,7 +128,7 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
                 href={`mailto:${PROFILE.email}`}
                 className="flex items-center gap-3 rounded-2xl border border-white/10 bg-surface/60 px-4 py-3 text-sm text-white/90 transition hover:border-white/25"
               >
-                <Mail className="h-4 w-4 shrink-0 accent-text" aria-hidden="true" />
+                <Mail className="h-4 w-4 shrink-0 accent-icon" aria-hidden="true" />
                 <span className="truncate">{PROFILE.email}</span>
               </a>
 
@@ -130,12 +136,12 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
                 href={PROFILE.phoneHref}
                 className="flex items-center gap-3 rounded-2xl border border-white/10 bg-surface/60 px-4 py-3 text-sm text-white/90 transition hover:border-white/25"
               >
-                <Phone className="h-4 w-4 shrink-0 accent-text" aria-hidden="true" />
+                <Phone className="h-4 w-4 shrink-0 accent-icon" aria-hidden="true" />
                 <span className="tabular-nums">{PROFILE.phone}</span>
               </a>
 
               <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-surface/60 px-4 py-3 text-sm text-muted">
-                <MapPin className="h-4 w-4 shrink-0 accent-text" aria-hidden="true" />
+                <MapPin className="h-4 w-4 shrink-0 accent-icon" aria-hidden="true" />
                 <span>{PROFILE.location} &bull; Open to remote &amp; hybrid</span>
               </div>
             </div>
@@ -293,7 +299,7 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
                   disabled={status === 'submitting'}
                   className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-7 py-3 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12 disabled:opacity-60"
                 >
-                  <Send className="h-4 w-4 accent-text" aria-hidden="true" />
+                  <Send className="h-4 w-4 accent-icon" aria-hidden="true" />
                   <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
                 </button>
 
