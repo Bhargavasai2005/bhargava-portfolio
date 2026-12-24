@@ -130,8 +130,8 @@ export default function PipelineSimulator() {
                   aria-pressed={sampleIdx === idx}
                   className={`rounded-full px-4 py-2 text-xs font-medium transition ${
                     sampleIdx === idx
-                      ? 'bg-white text-bg'
-                      : 'border border-white/12 bg-white/[0.03] text-muted hover:border-white/25 hover:text-white'
+                      ? 'border border-white/35 bg-surface-elevated text-white'
+                      : 'border border-white/10 bg-bg/50 text-muted hover:border-white/25 hover:text-white'
                   }`}
                 >
                   {s.label}

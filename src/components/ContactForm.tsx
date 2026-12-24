@@ -291,9 +291,9 @@ export default function ContactForm({ onNotify }: ContactFormProps) {
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
-                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-white px-7 py-3 text-sm font-medium text-[#070709] transition hover:scale-[1.03] disabled:opacity-60"
+                  className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-7 py-3 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12 disabled:opacity-60"
                 >
-                  <Send className="h-4 w-4 text-[#070709]" aria-hidden="true" />
+                  <Send className="h-4 w-4 accent-text" aria-hidden="true" />
                   <span>{status === 'submitting' ? 'Sending...' : 'Send Message'}</span>
                 </button>
 

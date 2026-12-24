@@ -371,7 +371,7 @@ export default function ResumeCopilot({ open, onClose }: ResumeCopilotProps) {
             <div
               className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-6 ${
                 msg.role === 'user'
-                  ? 'bg-white text-bg'
+                  ? 'border border-white/22 bg-surface-elevated text-white'
                   : 'border border-white/10 bg-bg/80 text-white/90'
               }`}
             >
@@ -437,9 +437,9 @@ export default function ResumeCopilot({ open, onClose }: ResumeCopilotProps) {
         <button
           type="submit"
           aria-label="Send question"
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#070709] transition hover:scale-105"
+          className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/22 bg-surface-elevated text-white transition hover:scale-105 hover:border-white/45 hover:bg-white/12"
         >
-          <Send className="h-4 w-4 text-[#070709]" aria-hidden="true" />
+          <Send className="h-4 w-4 text-white" aria-hidden="true" />
         </button>
       </form>
       </div>

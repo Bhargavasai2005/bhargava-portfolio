@@ -232,7 +232,7 @@ export default function CaseStudyDialog({ project, onClose }: CaseStudyDialogPro
                         )}`
                   }
                   onClick={project.repoVisibility === 'github' ? onClose : undefined}
-                  className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-medium text-bg transition hover:scale-[1.03]"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-5 py-2.5 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12"
                 >
                   {project.repoVisibility === 'github'
                     ? 'Discuss this system'

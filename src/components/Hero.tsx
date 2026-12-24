@@ -115,10 +115,10 @@ export default function Hero({ onOpenPalette, onCopyEmail }: HeroProps) {
           <div className="hero-reveal mt-10 flex flex-wrap items-center justify-center gap-3">
             <a
               href="#experience"
-              className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-medium text-bg transition hover:scale-[1.03] active:scale-[0.99]"
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/24 bg-surface-elevated px-6 py-3 text-sm font-medium text-white transition hover:scale-[1.03] hover:border-white/45 hover:bg-white/12 active:scale-[0.99]"
             >
               View Experience
-              <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              <ArrowDownRight className="h-4 w-4 accent-text" aria-hidden="true" />
             </a>
 
             <a
